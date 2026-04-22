@@ -1,122 +1,77 @@
-# myrobot_description
+# MyRobot Description (ROS 2 Jazzy)
 
-ROS package for a simple differential drive robot — designed in **Fusion 360** and exported to **URDF** using the [fusion2urdf](https://github.com/syuntoku14/fusion2urdf) plugin.
+URDF description package for a differential-drive robot with lidar, ported to **ROS 2 Jazzy**.
 
-**Part 1** of the series: *Fusion 360 to URDF | Simple Diff Drive Robot Modelling | ROS | Mapping | Navigation*
+## Robot Preview
 
----
-
-## Robot Model
-
-A two-wheeled differential drive robot with a LiDAR sensor mounted on top.
-
-```
-         ┌────────┐
-         │ LiDAR  │  ← Fixed Joint
-         └───┬────┘
-         ┌───┴────┐
-         │  Base  │  ← base_link
-         └─┬────┬─┘
-       ┌───┴┐  ┌┴───┐
-       │ LW │  │ RW │  ← Revolute Joints
-       └────┘  └────┘
-```
-
-| Link | Type | Joint |
-|------|------|-------|
-| `base_link` | Chassis | — |
-| `right_wheel_1` | Wheel | Continuous (Revolute) |
-| `left_wheel_1` | Wheel | Continuous (Revolute) |
-| `lidar_1` | Sensor | Fixed (Rigid) |
-
----
+![MyRobot in RViz2](images/rviz2_preview.png)
 
 ## Package Structure
 
 ```
 myrobot_description/
 ├── urdf/
-│   ├── myrobot.xacro          # Robot description
-│   ├── myrobot.gazebo         # Gazebo properties & plugins
-│   ├── myrobot.trans          # Joint transmissions
-│   └── materials.xacro       # Material definitions
-├── meshes/
+│   ├── myrobot.xacro          # Main robot description
+│   ├── materials.xacro        # Material definitions
+│   ├── myrobot.trans           # Transmission definitions
+│   └── myrobot.gazebo          # Gazebo plugin config
+├── meshes/                     # STL mesh files
 │   ├── base_link.stl
-│   ├── left_wheel_1.stl
 │   ├── right_wheel_1.stl
+│   ├── left_wheel_1.stl
 │   └── lidar_1.stl
 ├── launch/
-│   ├── display.launch         # RViz visualization
-│   ├── gazebo.launch          # Gazebo simulation
-│   ├── controller.launch      # Joint controllers
-│   ├── controller.yaml        # PID parameters
-│   └── urdf.rviz              # RViz config
-├── CMakeLists.txt
-├── package.xml
-└── LICENSE
+│   └── display.launch.py      # ROS 2 launch file for RViz2
+├── rviz/
+│   └── urdf.rviz              # RViz2 config
+└── images/
+    └── rviz2_preview.png       # Preview screenshot
 ```
 
----
+## Robot Links & Joints
 
-## Dependencies
+| Link | Description |
+|------|-------------|
+| `base_link` | Main chassis |
+| `right_wheel_1` | Right drive wheel |
+| `left_wheel_1` | Left drive wheel |
+| `lidar_1` | Lidar sensor (fixed to base) |
 
-- ROS (Melodic / Noetic)
-- `xacro`
-- `gazebo_ros`
-- `gazebo_ros_control`
-- `joint_state_publisher_gui`
-- `robot_state_publisher`
-- `controller_manager`
-- `effort_controllers`
+| Joint | Type | Parent → Child |
+|-------|------|----------------|
+| Revolute 1 | Continuous | base_link → right_wheel_1 |
+| Revolute 2 | Continuous | base_link → left_wheel_1 |
+| Rigid 3 | Fixed | base_link → lidar_1 |
 
----
+## Prerequisites
 
-## Installation
+- ROS 2 Jazzy
+- Required packages:
+  ```bash
+  sudo apt install ros-jazzy-xacro ros-jazzy-robot-state-publisher \
+    ros-jazzy-joint-state-publisher-gui ros-jazzy-rviz2
+  ```
+
+## Build & Launch
 
 ```bash
-cd ~/catkin_ws/src
-git clone https://github.com/TejasRaut15k/myrobot_description.git
-cd ~/catkin_ws
-rosdep install --from-paths src --ignore-src -r -y
-catkin_make
-source devel/setup.bash
+# Create workspace and clone
+mkdir -p ~/urdf_ws/src && cd ~/urdf_ws/src
+git clone -b ros2-jazzy https://github.com/TejasRaut15k/myrobot_description.git
+
+# Build
+cd ~/urdf_ws
+source /opt/ros/jazzy/setup.bash
+colcon build --packages-select myrobot_description
+
+# Launch in RViz2
+source install/setup.bash
+ros2 launch myrobot_description display.launch.py
 ```
 
----
+## Branches
 
-## Usage
-
-### Visualize in RViz
-
-```bash
-roslaunch myrobot_description display.launch
-```
-
-### Simulate in Gazebo
-
-```bash
-roslaunch myrobot_description gazebo.launch
-```
-
-### Launch Controllers
-
-```bash
-roslaunch myrobot_description controller.launch
-```
-
----
-
-## Workflow
-
-1. **Design** the robot in Fusion 360 (base, wheels, LiDAR as separate components)
-2. **Define joints** — revolute for wheels, rigid for LiDAR
-3. **Export** to URDF using the `fusion2urdf` plugin
-4. **Visualize** in RViz to verify the model
-5. **Simulate** in Gazebo for testing
-6. **Next** → Mapping & Navigation (Part 2)
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE) for details.
+| Branch | ROS Version |
+|--------|-------------|
+| `master` | ROS 1 (Catkin) |
+| `ros2-jazzy` | ROS 2 Jazzy (ament_cmake) |
