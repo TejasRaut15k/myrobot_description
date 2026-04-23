@@ -7,10 +7,8 @@ URDF description package for a differential-drive robot with lidar, ported to **
 ![MyRobot in RViz2](images/rviz2_preview.png)
 
 ### Simulation Demo
-https://github.com/user-attachments/assets/demo.webm
-*(Note: Replace with standard markdown link internally referencing `images/demo.webm` below for direct Repo playback)*
 
-![Gazebo Demo](images/demo.webm)
+![Gazebo Demo](images/demo.gif)
 
 
 ## Package Structure
@@ -34,7 +32,7 @@ myrobot_description/
 ├── worlds/
 │   └── empty.sdf                   # Custom lightweight Gazebo world
 ├── images/
-│   ├── demo.webm                   # Video demonstrating motion
+│   ├── demo.gif                    # Video demonstrating motion
 │   └── rviz2_preview.png           # Preview screenshot
 └── arrow_teleop.py                 # (In workspace root) Custom teleop script
 ```
