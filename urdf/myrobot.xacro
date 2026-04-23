@@ -4,108 +4,188 @@
 <xacro:include filename="$(find myrobot_description)/urdf/materials.xacro" />
 <xacro:include filename="$(find myrobot_description)/urdf/myrobot.trans" />
 <xacro:include filename="$(find myrobot_description)/urdf/myrobot.gazebo" />
+
+<!--
+  Coordinate system fix:
+  - The STL meshes were exported from Onshape/Fusion with all geometry relative
+    to a single global origin.
+  - Wheel meshes span Z[0, 0.1] (diameter 0.1m, radius 0.05m).
+  - base_link mesh spans Z[0, 0.11].
+  - For the robot to sit correctly on the ground, the base_link frame origin
+    must be at the wheel axle height (Z=0.05m above ground).
+  - We shift the base_link visual/collision down by 0.05m so the mesh bottom
+    is 0.05m below the frame origin (at ground level when axle is at Z=0.05).
+  - Drive wheel joints are at Z=0 in base_link frame (same height as axle).
+  - Caster must touch the ground at the same level as the drive wheels.
+-->
+
+<!-- ==================== BASE LINK ==================== -->
 <link name="base_link">
   <inertial>
-    <origin xyz="0.0038775828308717252 -1.6665797136639413e-17 0.052918293473760994" rpy="0 0 0"/>
+    <origin xyz="-0.03 0.0 0.02" rpy="0 0 0"/>
     <mass value="2.3138752403503777"/>
     <inertia ixx="0.007906" iyy="0.008386" izz="0.014781" ixy="-0.0" iyz="-0.0" ixz="-0.000337"/>
   </inertial>
   <visual>
-    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <origin xyz="0 0 -0.05" rpy="0 0 0"/>
     <geometry>
       <mesh filename="package://myrobot_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
-    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <!-- Box approximation: mesh spans 0.2 x 0.2 x 0.11, centered at Z=0.005 in base frame -->
+    <origin xyz="0 0 0.005" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="package://myrobot_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+      <box size="0.2 0.2 0.11"/>
     </geometry>
   </collision>
 </link>
 
+<!-- ==================== RIGHT WHEEL ==================== -->
 <link name="right_wheel_1">
   <inertial>
-    <origin xyz="-4.718447854656916e-18 -0.012499999999999997 0.0" rpy="0 0 0"/>
+    <origin xyz="0 -0.0125 0.0" rpy="0 0 0"/>
     <mass value="0.1826050729899067"/>
     <inertia ixx="0.000124" iyy="0.000228" izz="0.000124" ixy="-0.0" iyz="0.0" ixz="0.0"/>
   </inertial>
   <visual>
-    <origin xyz="-0.0 0.1 -0.05" rpy="0 0 0"/>
+    <origin xyz="0 0.1 -0.05" rpy="0 0 0"/>
     <geometry>
       <mesh filename="package://myrobot_description/meshes/right_wheel_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
-    <origin xyz="-0.0 0.1 -0.05" rpy="0 0 0"/>
+    <!-- Cylinder: radius=0.05, length=0.025, rotated to align with Y axis -->
+    <origin xyz="0 -0.0125 0.0" rpy="1.5708 0 0"/>
     <geometry>
-      <mesh filename="package://myrobot_description/meshes/right_wheel_1.stl" scale="0.001 0.001 0.001"/>
+      <cylinder radius="0.05" length="0.025"/>
     </geometry>
   </collision>
 </link>
 
+<!-- ==================== LEFT WHEEL ==================== -->
 <link name="left_wheel_1">
   <inertial>
-    <origin xyz="-4.718447854656916e-18 0.012499999999999997 0.0" rpy="0 0 0"/>
+    <origin xyz="0 0.0125 0.0" rpy="0 0 0"/>
     <mass value="0.1826050729899067"/>
     <inertia ixx="0.000124" iyy="0.000228" izz="0.000124" ixy="0.0" iyz="-0.0" ixz="0.0"/>
   </inertial>
   <visual>
-    <origin xyz="-0.0 -0.1 -0.05" rpy="0 0 0"/>
+    <origin xyz="0 -0.1 -0.05" rpy="0 0 0"/>
     <geometry>
       <mesh filename="package://myrobot_description/meshes/left_wheel_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
-    <origin xyz="-0.0 -0.1 -0.05" rpy="0 0 0"/>
+    <!-- Cylinder: radius=0.05, length=0.025, rotated to align with Y axis -->
+    <origin xyz="0 0.0125 0.0" rpy="1.5708 0 0"/>
     <geometry>
-      <mesh filename="package://myrobot_description/meshes/left_wheel_1.stl" scale="0.001 0.001 0.001"/>
+      <cylinder radius="0.05" length="0.025"/>
     </geometry>
   </collision>
 </link>
 
+<!-- ==================== LIDAR ==================== -->
 <link name="lidar_1">
   <inertial>
-    <origin xyz="0.0 5.584513020951031e-18 0.012499999999999997" rpy="0 0 0"/>
+    <origin xyz="0.0 0.0 0.0125" rpy="0 0 0"/>
     <mass value="0.10789485809488784"/>
     <inertia ixx="4.1e-05" iyy="4.1e-05" izz="7e-05" ixy="0.0" iyz="-0.0" ixz="0.0"/>
   </inertial>
   <visual>
-    <origin xyz="-0.05 -0.0 -0.11" rpy="0 0 0"/>
+    <origin xyz="-0.05 0.0 -0.16" rpy="0 0 0"/>
     <geometry>
       <mesh filename="package://myrobot_description/meshes/lidar_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
-    <origin xyz="-0.05 -0.0 -0.11" rpy="0 0 0"/>
+    <!-- Cylinder approximation for lidar: radius=0.036, height=0.025 -->
+    <origin xyz="0 0 0.0125" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="package://myrobot_description/meshes/lidar_1.stl" scale="0.001 0.001 0.001"/>
+      <cylinder radius="0.036" length="0.025"/>
     </geometry>
   </collision>
 </link>
 
+<!-- ==================== JOINTS ==================== -->
+
+<!-- Right wheel: at Y=-0.1 from base center, Z=0 (axle height = base origin) -->
 <joint name="Revolute 1" type="continuous">
-  <origin xyz="0.0 -0.1 0.05" rpy="0 0 0"/>
+  <origin xyz="0.0 -0.1 0.0" rpy="0 0 0"/>
   <parent link="base_link"/>
   <child link="right_wheel_1"/>
-  <axis xyz="0.0 -1.0 0.0"/>
+  <axis xyz="0.0 1.0 0.0"/>
 </joint>
 
+<!-- Left wheel: at Y=+0.1 from base center, Z=0 (axle height = base origin) -->
 <joint name="Revolute 2" type="continuous">
-  <origin xyz="0.0 0.1 0.05" rpy="0 0 0"/>
+  <origin xyz="0.0 0.1 0.0" rpy="0 0 0"/>
   <parent link="base_link"/>
   <child link="left_wheel_1"/>
   <axis xyz="0.0 1.0 0.0"/>
 </joint>
 
+<!-- Lidar: on top of base, at X=0.05 forward, Z=0.06 above axle -->
 <joint name="Rigid 3" type="fixed">
-  <origin xyz="0.05 0.0 0.11" rpy="0 0 0"/>
+  <origin xyz="0.05 0.0 0.06" rpy="0 0 0"/>
   <parent link="base_link"/>
   <child link="lidar_1"/>
 </joint>
+
+<!-- ==================== CASTER WHEEL ==================== -->
+<!--
+  Caster provides stability at the rear of the robot.
+  It must touch the ground at the same level as the drive wheels.
+  Drive wheel bottom = base_link Z - 0.05 (wheel radius).
+  Caster bottom = joint Z - caster radius.
+  So joint Z = -0.05 + caster_radius = -0.05 + 0.015 = -0.035
+-->
+<link name="caster_wheel">
+  <inertial>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <mass value="0.05"/>
+    <inertia ixx="0.00001" iyy="0.00001" izz="0.00001" ixy="0" iyz="0" ixz="0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <sphere radius="0.015"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <sphere radius="0.015"/>
+    </geometry>
+  </collision>
+</link>
+
+<joint name="caster_joint" type="fixed">
+  <origin xyz="-0.06 0.0 -0.035" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="caster_wheel"/>
+</joint>
+
+<!-- ==================== ros2_control interface ==================== -->
+<ros2_control name="GazeboSimSystem" type="system">
+  <hardware>
+    <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+  </hardware>
+  <joint name="Revolute 1">
+    <command_interface name="velocity"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+  <joint name="Revolute 2">
+    <command_interface name="velocity"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+</ros2_control>
 
 </robot>

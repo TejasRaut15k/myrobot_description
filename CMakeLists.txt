@@ -9,6 +9,8 @@ install(DIRECTORY
   launch
   rviz
   images
+  config
+  worlds
   DESTINATION share/${PROJECT_NAME}
 )
 
