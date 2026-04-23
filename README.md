@@ -1,4 +1,4 @@
-# MyRobot Description (ROS 2 Jazzy)
+# MyRobot Description - Version 3 (Gazebo Simulation)
 
 URDF description package for a differential-drive robot with lidar, ported to **ROS 2 Jazzy**. Recently updated to include a fully functional Gazebo Harmonic simulation environment with properly aligned kinematics, collision primitives, and a diff-drive teleop controller script.
 
@@ -56,7 +56,7 @@ myrobot_description/
 ```bash
 # Create workspace and clone
 mkdir -p ~/urdf_ws/src && cd ~/urdf_ws/src
-git clone -b ros2-jazzy https://github.com/TejasRaut15k/myrobot_description.git
+git clone -b Version3 https://github.com/TejasRaut15k/myrobot_description.git
 
 # Build
 cd ~/urdf_ws
@@ -88,9 +88,12 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true
 * **Collision Performance:** Converted all mesh collision geometries into simple primitives (box, cylinders) so that `gz-sim`'s DART physics engine can properly simulate the robot without falling through the floor.
 * **Gazebo Worlds:** Added a robust lightweight local `empty.sdf` environment to avoid Ignition Fuel download hanging issues.
 
-## Branches
+## Repository Branches / Versions
 
-| Branch | ROS Version |
+To keep each step of the robot's development distinct, this repository is organized into specific branches instead of putting everything into one place. This makes it easier to learn from!
+
+| Branch | Description |
 |--------|-------------|
-| `master` | ROS 1 (Catkin) |
-| `ros2-jazzy` | ROS 2 Jazzy (ament_cmake) |
+| `master` | **Version 1**: The original base URDF exported directly from CAD into ROS 1 formats. |
+| `ros2-jazzy` | **Version 2**: The URDF ported to ROS 2 Jazzy, specifically organized for pure visualization inside **RViz2**. |
+| `Version3` | **Version 3 (ACTIVE)**: The advanced configuration that includes fully working **Gazebo Simulation**, collision shapes, and `ros2_control` hardware interfaces.
